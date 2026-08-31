@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Staff & Users - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark mb-4 shadow">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">Trekking Management - Admin Panel</span>
+            <a href="/Dashboard_for_admin" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid px-4">
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold">Manage Staff & Users</h3>
+            
+            <!-- Search Form -->
+            <form method="GET" action="/manage_staff" class="d-flex w-50">
+                <input type="text" name="q" class="form-control me-2" placeholder="Search by ID or Username...">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a href="/manage_staff" class="btn btn-outline-secondary ms-2">Clear</a>
+            </form>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Approval Status</th>
+                            <th>Blacklist Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ u.id }}</td>
+                            <td class="fw-bold">{{ u.User_name }}</td>
+                            <td>{{ u.email }}</td>
+                            
+                            <td>
+                                {% if u.role == 'staff' %}
+                                    <span class="badge bg-info text-dark">Staff</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">User</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td>
+                                {% if u.is_approved %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Approved</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> Pending</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td>
+                                {% if u.is_blacklisted %}
+                                    <span class="badge bg-danger"><i class="bi bi-slash-circle"></i> Blacklisted</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark border">Clean</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td>
+                                {% if u.is_approved %}
+                                    <a href="/approve_user/{{ u.id }}" class="btn btn-sm btn-outline-secondary">Revoke</a>
+                                {% else %}
+                                    <a href="/approve_user/{{ u.id }}" class="btn btn-sm btn-success">Approve</a>
+                                {% endif %}
+                                
+                                {% if u.is_blacklisted %}
+                                    <a href="/blacklist_user/{{ u.id }}" class="btn btn-sm btn-outline-warning">Unblacklist</a>
+                                {% else %}
+                                    <a href="/blacklist_user/{{ u.id }}" class="btn btn-sm btn-dark">Blacklist</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No users or staff found yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

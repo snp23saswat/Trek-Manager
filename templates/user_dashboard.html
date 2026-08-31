@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Book a Trek</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+    
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#"><i class="bi bi-mountain"></i> Trekking App</a>
+            
+            <div class="d-flex align-items-center">
+                <span class="text-white me-3">Welcome, {{ user_name }}!</span>
+                <a href="/my_bookings" class="btn btn-sm btn-warning fw-bold me-2">My Bookings</a>
+                <a href="/edit_profile" class="btn btn-sm btn-outline-light me-3">Edit Profile</a>
+                <a href="/" class="btn btn-sm btn-light text-primary fw-bold">Logout</a>
+            </div>
+        </div> <!-- FIXED: Added missing closing div for container -->
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h2 class="fw-bold mb-4">Available Treks</h2>
+        
+        <div class="row">
+            {% for trek in treks %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <h4 class="card-title fw-bold text-primary">{{ trek.name }}</h4>
+                        <p class="text-muted mb-3"><i class="bi bi-geo-alt-fill text-danger"></i> {{ trek.location }}</p>
+                        
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2"><strong>Difficulty:</strong> {{ trek.difficulty }}</li>
+                            <li class="mb-2"><strong>Duration:</strong> {{ trek.duration }} Days</li>
+                            <li class="mb-2"><strong>Available Slots:</strong> <span class="badge bg-info text-dark">{{ trek.available_slots }}</span></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card-footer bg-white border-top-0 pb-3">
+                        {% if trek.available_slots > 0 %}
+                            <a href="/book_trek/{{ trek.id }}" class="btn btn-primary w-100 fw-bold">Book This Trek</a>
+                        {% else %}
+                            <button class="btn btn-secondary w-100 fw-bold" disabled>Sold Out</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            
+            <div class="col-12">
+                <div class="alert alert-warning text-center" role="alert">
+                    <i class="bi bi-emoji-frown fs-4 d-block mb-2"></i>
+                    No treks are currently available. Please check back later!
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+</html>
