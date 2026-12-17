@@ -12,56 +12,201 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="#"><i class="bi bi-mountain"></i> Trekking App</a>
+            <a class="navbar-brand fw-bold" href="/user_dashboard"><i class="bi bi-mountain"></i> Trekking App</a>
             
             <div class="d-flex align-items-center">
                 <span class="text-white me-3">Welcome, {{ user_name }}!</span>
                 <a href="/my_bookings" class="btn btn-sm btn-warning fw-bold me-2">My Bookings</a>
                 <a href="/edit_profile" class="btn btn-sm btn-outline-light me-3">Edit Profile</a>
-                <a href="/" class="btn btn-sm btn-light text-primary fw-bold">Logout</a>
+                <a href="/logout" class="btn btn-sm btn-light text-primary fw-bold">Logout</a>
             </div>
-        </div> <!-- FIXED: Added missing closing div for container -->
+        </div>
     </nav>
 
     <!-- Main Content -->
     <div class="container">
-        <h2 class="fw-bold mb-4">Available Treks</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h2 class="fw-bold mb-0">Available Treks</h2>
+        </div>
+
+        <!-- Search & Filters -->
+        <form method="GET" action="/user_dashboard" class="card shadow-sm border-0 p-3 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label for="q" class="form-label small fw-bold text-muted">Search Trek or Location</label>
+                    <input type="text" id="q" name="q" class="form-control" value="{{ q }}" placeholder="e.g. Kedarkantha, Himachal...">
+                </div>
+                <div class="col-md-3">
+                    <label for="difficulty" class="form-label small fw-bold text-muted">Difficulty</label>
+                    <select id="difficulty" name="difficulty" class="form-select">
+                        <option value="">All Difficulties</option>
+                        <option value="Easy" {% if difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                        <option value="Moderate" {% if difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+                        <option value="Hard" {% if difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="location" class="form-label small fw-bold text-muted">Location</label>
+                    <select id="location" name="location" class="form-select">
+                        <option value="">All Locations</option>
+                        {% for loc in locations %}
+                            <option value="{{ loc }}" {% if location == loc %}selected{% endif %}>{{ loc }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                    <a href="/user_dashboard" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </div>
+        </form>
         
         <div class="row">
-            {% for trek in treks %}
+            {% for item in trek_cards %}
+            {% set trek = item.trek %}
             <div class="col-md-4 mb-4">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body">
-                        <h4 class="card-title fw-bold text-primary">{{ trek.name }}</h4>
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h4 class="card-title fw-bold text-primary">{{ trek.name }}</h4>
+                            {% if item.avg_rating %}
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-star-fill"></i> {{ item.avg_rating }} ({{ item.review_count }})
+                                </span>
+                            {% endif %}
+                        </div>
                         <p class="text-muted mb-3"><i class="bi bi-geo-alt-fill text-danger"></i> {{ trek.location }}</p>
                         
-                        <ul class="list-unstyled mb-4">
-                            <li class="mb-2"><strong>Difficulty:</strong> {{ trek.difficulty }}</li>
-                            <li class="mb-2"><strong>Duration:</strong> {{ trek.duration }} Days</li>
-                            <li class="mb-2"><strong>Available Slots:</strong> <span class="badge bg-info text-dark">{{ trek.available_slots }}</span></li>
+                        <ul class="list-unstyled mb-3">
+                            <li class="mb-1"><strong>Difficulty:</strong> {{ trek.difficulty }}</li>
+                            <li class="mb-1"><strong>Duration:</strong> {{ trek.duration }} Days</li>
+                            <li class="mb-1"><strong>Start Date:</strong> {{ trek.start_date or 'TBD' }}</li>
+                            <li class="mb-1"><strong>Available Slots:</strong> <span class="badge bg-info text-dark">{{ trek.available_slots }}</span></li>
                         </ul>
+
+                        {% if item.reviews %}
+                        <div class="border-top pt-2 mt-2">
+                            <small class="text-muted fw-bold d-block mb-1">Recent Reviews:</small>
+                            {% for rev in item.reviews %}
+                                <div class="small text-secondary mb-1">
+                                    <span class="text-warning">{% for i in range(rev.rating) %}★{% endfor %}</span>
+                                    {{ rev.comment or 'Great trek!' }} — <em>{{ rev.user.User_name }}</em>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
                     </div>
                     
-                    <div class="card-footer bg-white border-top-0 pb-3">
+                    <div class="card-footer bg-white border-top-0 pb-3 d-grid gap-2">
                         {% if trek.available_slots > 0 %}
-                            <a href="/book_trek/{{ trek.id }}" class="btn btn-primary w-100 fw-bold">Book This Trek</a>
+                            <form action="/book_trek/{{ trek.id }}" method="POST">
+                                <button type="submit" class="btn btn-primary w-100 fw-bold">Book This Trek</button>
+                            </form>
                         {% else %}
                             <button class="btn btn-secondary w-100 fw-bold" disabled>Sold Out</button>
                         {% endif %}
+                        <button type="button" class="btn btn-outline-dark btn-sm" onclick="researchCost({{ trek.id }}, '{{ trek.name | e }}')">
+                            <i class="bi bi-search-heart"></i> TinyFish Cost & Departures
+                        </button>
                     </div>
                 </div>
             </div>
             {% else %}
-            
             <div class="col-12">
                 <div class="alert alert-warning text-center" role="alert">
                     <i class="bi bi-emoji-frown fs-4 d-block mb-2"></i>
-                    No treks are currently available. Please check back later!
+                    No treks match your filters right now.
                 </div>
             </div>
             {% endfor %}
         </div>
     </div>
 
+    <!-- TinyFish Cost Research Modal -->
+    <div class="modal fade" id="costModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title" id="costModalTitle">TinyFish Cost & Departure Research</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="costModalBody">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted">Researching budget estimates & group departures...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        async function researchCost(trekId, trekName) {
+            const modalEl = document.getElementById('costModal');
+            const modal = new bootstrap.Modal(modalEl);
+            document.getElementById('costModalTitle').textContent = `TinyFish Research: ${trekName}`;
+            document.getElementById('costModalBody').innerHTML = `
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">Researching budget estimates & group departures...</p>
+                </div>`;
+            modal.show();
+
+            try {
+                const res = await fetch(`/api/treks/${trekId}/cost-research`, { method: 'POST' });
+                const data = await res.json();
+                const budget = data.budget_estimate || {};
+                const departures = data.group_departures || [];
+
+                const incHtml = (budget.inclusions || []).map(i => `<li>${i}</li>`).join('');
+                const depHtml = departures.map(d => `
+                    <tr>
+                        <td>${d.window}</td>
+                        <td>${d.group_size}</td>
+                        <td><span class="badge bg-info text-dark">${d.status}</span></td>
+                    </tr>`).join('');
+
+                document.getElementById('costModalBody').innerHTML = `
+                    ${data.message ? `<div class="alert alert-info small">${data.message}</div>` : ''}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="card bg-light border-0 p-3 h-100">
+                                <h6 class="fw-bold text-primary">Estimated Budget</h6>
+                                <p class="fs-4 fw-bold mb-1">${budget.per_person_range || 'N/A'}</p>
+                                <small class="text-muted">Avg: ${budget.daily_average || 'N/A'} (${data.source})</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light border-0 p-3 h-100">
+                                <h6 class="fw-bold text-success">Typical Inclusions</h6>
+                                <ul class="small mb-0">${incHtml || '<li>Standard trek package</li>'}</ul>
+                            </div>
+                        </div>
+                    </div>
+                    <h6 class="fw-bold mt-3">Group Departures</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr><th>Departure Window</th><th>Group Size</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>${depHtml || '<tr><td colspan="3">No departure windows found.</td></tr>'}</tbody>
+                    </table>`;
+            } catch (err) {
+                document.getElementById('costModalBody').innerHTML =
+                    `<div class="alert alert-danger">Failed to load cost research: ${err}</div>`;
+            }
+        }
+    </script>
 </body>
 </html>

@@ -13,12 +13,22 @@
     <nav class="navbar navbar-dark bg-dark mb-4 shadow">
         <div class="container-fluid">
             <span class="navbar-brand mb-0 h1">Trekking Management - Admin Panel</span>
-            <a href="/Dashboard_for_admin" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+            <div class="d-flex gap-2">
+                <a href="/Dashboard_for_admin" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+                <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+            </div>
         </div>
     </nav>
 
     <!-- Main Content -->
     <div class="container-fluid px-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} py-2" role="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
         
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div class="d-flex align-items-center gap-3 w-50">
@@ -45,6 +55,7 @@
                             <th>Location</th>
                             <th>Difficulty</th>
                             <th>Duration (Days)</th>
+                            <th>Start Date</th>
                             <th>Slots</th>
                             <th>Status</th>
                             <th>Assigned Staff</th>
@@ -61,6 +72,7 @@
                                 <span class="badge bg-secondary">{{ trek.difficulty }}</span>
                             </td>
                             <td>{{ trek.duration }}</td>
+                            <td>{{ trek.start_date }}</td>
                             <td>{{ trek.available_slots }}</td>
                             <td><span class="badge bg-success">{{ trek.status }}</span></td>
                             
@@ -72,14 +84,17 @@
                                 {% endif %}
                             </td>
 
-                            <td>
-                                <a href="/assign_staff/{{ trek.id }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-person-plus"></i> Assign Staff</a>
-                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            <td class="d-flex gap-1">
+                                <a href="/assign_staff/{{ trek.id }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-person-plus"></i> Assign</a>
+                                <a href="/edit_trek/{{ trek.id }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i> Edit</a>
+                                <form action="/delete_trek/{{ trek.id }}" method="POST" class="d-inline" onsubmit="return confirm('Delete trek {{ trek.name }}?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
                             </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="9" class="text-center py-4 text-muted">No treks found. Click 'Add New Trek' to get started.</td>
+                            <td colspan="10" class="text-center py-4 text-muted">No treks found. Click 'Add New Trek' to get started.</td>
                         </tr>
                         {% endfor %}
                     </tbody>

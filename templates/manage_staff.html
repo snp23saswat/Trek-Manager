@@ -13,12 +13,22 @@
     <nav class="navbar navbar-dark bg-dark mb-4 shadow">
         <div class="container-fluid">
             <span class="navbar-brand mb-0 h1">Trekking Management - Admin Panel</span>
-            <a href="/Dashboard_for_admin" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+            <div class="d-flex gap-2">
+                <a href="/Dashboard_for_admin" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+                <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+            </div>
         </div>
     </nav>
 
     <!-- Main Content -->
     <div class="container-fluid px-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} py-2" role="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
         
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h3 class="fw-bold">Manage Staff & Users</h3>
@@ -76,18 +86,22 @@
                                 {% endif %}
                             </td>
                             
-                            <td>
-                                {% if u.is_approved %}
-                                    <a href="/approve_user/{{ u.id }}" class="btn btn-sm btn-outline-secondary">Revoke</a>
-                                {% else %}
-                                    <a href="/approve_user/{{ u.id }}" class="btn btn-sm btn-success">Approve</a>
-                                {% endif %}
-                                
-                                {% if u.is_blacklisted %}
-                                    <a href="/blacklist_user/{{ u.id }}" class="btn btn-sm btn-outline-warning">Unblacklist</a>
-                                {% else %}
-                                    <a href="/blacklist_user/{{ u.id }}" class="btn btn-sm btn-dark">Blacklist</a>
-                                {% endif %}
+                            <td class="d-flex gap-1">
+                                <form action="/approve_user/{{ u.id }}" method="POST" class="d-inline">
+                                    {% if u.is_approved %}
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Revoke</button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                    {% endif %}
+                                </form>
+
+                                <form action="/blacklist_user/{{ u.id }}" method="POST" class="d-inline">
+                                    {% if u.is_blacklisted %}
+                                        <button type="submit" class="btn btn-sm btn-outline-warning">Unblacklist</button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-sm btn-dark">Blacklist</button>
+                                    {% endif %}
+                                </form>
                             </td>
                         </tr>
                         {% else %}

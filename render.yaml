@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: trekking-management-app
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        sync: false
+      - key: TINYFISH_API_KEY
+        sync: false

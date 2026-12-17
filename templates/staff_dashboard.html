@@ -15,7 +15,7 @@
             <a class="navbar-brand fw-bold text-dark" href="#"><i class="bi bi-compass"></i> Staff Panel</a>
             <div class="d-flex align-items-center">
                 <span class="text-dark me-3 fw-bold">Welcome, {{ user_name }}!</span>
-                <a href="/" class="btn btn-sm btn-dark fw-bold">Logout</a>
+                <a href="/logout" class="btn btn-sm btn-dark fw-bold">Logout</a>
             </div>
         </div>
     </nav>
@@ -35,6 +35,7 @@
                         <ul class="list-unstyled mb-0">
                             <li class="mb-2"><strong>Difficulty:</strong> {{ trek.difficulty }}</li>
                             <li class="mb-2"><strong>Duration:</strong> {{ trek.duration }} Days</li>
+                            <li class="mb-2"><strong>Start Date:</strong> {{ trek.start_date or 'TBD' }}</li>
                             <li class="mb-2"><strong>Status:</strong> <span class="badge bg-primary">{{ trek.status }}</span></li>
                             <li><strong>Available Slots:</strong> {{ trek.available_slots }}</li>
                         </ul>

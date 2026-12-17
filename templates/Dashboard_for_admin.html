@@ -6,9 +6,10 @@
     <title>Admin Dashboard - Trekking Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
-    <div class="d-flex" style="height: 100vh;">
+    <div class="d-flex" style="min-height: 100vh;">
         
         <!-- Sidebar -->
         <div class="bg-dark text-white p-3" style="width: 250px;">
@@ -18,18 +19,16 @@
                     <a href="/Dashboard_for_admin" class="nav-link text-white bg-primary rounded"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a>
                 </li>
                 <li class="nav-item mb-2">
-                    <a href="/manage_staff" class="nav-link text-white"><i class="bi bi-people me-2"></i> Manage Staff</a>
+                    <a href="/manage_staff" class="nav-link text-white"><i class="bi bi-people me-2"></i> Manage Staff & Users</a>
                 </li>
                 <li class="nav-item mb-2">
                     <a href="/manage_treks" class="nav-link text-white"><i class="bi bi-map me-2"></i> Manage Treks</a>
                 </li>
-                
                 <li class="nav-item mb-2 ms-3">
                     <a href="/add_trek" class="nav-link text-info fw-bold"><i class="bi bi-plus-circle me-2"></i> Add New Trek</a>
                 </li>
-                
                 <li class="nav-item mb-2">
-                    <a href="#" class="nav-link text-white"><i class="bi bi-person me-2"></i> Users</a>
+                    <a href="/treks_api" class="nav-link text-white"><i class="bi bi-braces me-2"></i> Treks JSON API</a>
                 </li>
             </ul>
         </div>
@@ -40,12 +39,12 @@
             <!-- Top Navigation / Welcome -->
             <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
                 <h2 class="fw-bold">Welcome, {{ admin_name }}!</h2>
-                <a href="/" class="btn btn-outline-danger">Logout</a>
+                <a href="/logout" class="btn btn-outline-danger">Logout</a>
             </div>
             
             <!-- Statistics Cards -->
             <div class="row mb-4">
-                <div class="col-md-3">
+                <div class="col-md-3 mb-3">
                     <div class="card text-white bg-primary shadow-sm border-0">
                         <div class="card-body">
                             <h6 class="card-title"><i class="bi bi-map me-2"></i>Total Treks</h6>
@@ -54,7 +53,7 @@
                     </div>
                 </div>
                 
-                <div class="col-md-3">
+                <div class="col-md-3 mb-3">
                     <div class="card text-white bg-success shadow-sm border-0">
                         <div class="card-body">
                             <h6 class="card-title"><i class="bi bi-person-walking me-2"></i>Total Users</h6>
@@ -63,7 +62,7 @@
                     </div>
                 </div>
                 
-                <div class="col-md-3">
+                <div class="col-md-3 mb-3">
                     <div class="card text-white bg-warning shadow-sm border-0">
                         <div class="card-body">
                             <h6 class="card-title"><i class="bi bi-people me-2"></i>Total Staff</h6>
@@ -72,11 +71,35 @@
                     </div>
                 </div>
                 
-                <div class="col-md-3">
+                <div class="col-md-3 mb-3">
                     <div class="card text-white bg-info shadow-sm border-0">
                         <div class="card-body">
-                            <h6 class="card-title"><i class="bi bi-journal-check me-2"></i>Total Bookings</h6>
+                            <h6 class="card-title"><i class="bi bi-journal-check me-2"></i>Active Bookings</h6>
                             <p class="card-text fs-2 fw-bold">{{ total_bookings }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row">
+                <div class="col-lg-7 mb-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white fw-bold">
+                            <i class="bi bi-bar-chart-fill text-primary me-2"></i>Bookings per Trek
+                        </div>
+                        <div class="card-body">
+                            <canvas id="bookingsPerTrekChart" height="140"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 mb-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white fw-bold">
+                            <i class="bi bi-pie-chart-fill text-success me-2"></i>Treks by Difficulty
+                        </div>
+                        <div class="card-body d-flex justify-content-center align-items-center">
+                            <canvas id="treksByDifficultyChart" style="max-height: 260px;"></canvas>
                         </div>
                     </div>
                 </div>
@@ -84,5 +107,48 @@
             
         </div>
     </div>
+
+    <script>
+        const trekLabels = {{ trek_labels | tojson }};
+        const trekBookingCounts = {{ trek_booking_counts | tojson }};
+        const diffLabels = {{ diff_labels | tojson }};
+        const diffCounts = {{ diff_counts | tojson }};
+
+        new Chart(document.getElementById('bookingsPerTrekChart'), {
+            type: 'bar',
+            data: {
+                labels: trekLabels,
+                datasets: [{
+                    label: 'Active Bookings',
+                    data: trekBookingCounts,
+                    backgroundColor: 'rgba(13, 110, 253, 0.75)',
+                    borderColor: 'rgba(13, 110, 253, 1)',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('treksByDifficultyChart'), {
+            type: 'doughnut',
+            data: {
+                labels: diffLabels,
+                datasets: [{
+                    data: diffCounts,
+                    backgroundColor: ['#198754', '#ffc107', '#dc3545', '#0dcaf0']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    </script>
 </body>
 </html>
